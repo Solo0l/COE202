@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verilog Quiz — COE 202</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #00e5ff;
+    --accent2: #7c4dff;
+    --success: #00e676;
+    --danger: #ff1744;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --code-bg: #0a0c10;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Grid background */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap {
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:760px;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  header {
+    text-align:center;
+    padding: 3rem 0 2.5rem;
+  }
+  .tag {
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--accent);
+    border:1px solid var(--accent);
+    padding:4px 12px;
+    border-radius:2px;
+    margin-bottom:1.2rem;
+    opacity:0.8;
+  }
+  h1 {
+    font-size:clamp(2rem,5vw,3rem);
+    font-weight:600;
+    letter-spacing:-1px;
+    line-height:1.1;
+    margin-bottom:0.5rem;
+  }
+  h1 span { color:var(--accent); }
+  .subtitle {
+    font-size:14px;
+    color:var(--muted);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  /* Stats bar */
+  .stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:2rem;
+  }
+  .stat {
+    background:var(--surface);
+    padding:1rem;
+    text-align:center;
+  }
+  .stat-val {
+    font-size:1.8rem;
+    font-weight:600;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--accent);
+    line-height:1;
+  }
+  .stat-label { font-size:11px; color:var(--muted); margin-top:4px; letter-spacing:1px; text-transform:uppercase; }
+
+  /* Progress bar */
+  .progress-wrap { margin-bottom:2rem; }
+  .progress-info { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-family:'JetBrains Mono',monospace; margin-bottom:6px; }
+  .progress-bar { height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius:2px; transition: width 0.4s ease; }
+
+  /* Card */
+  .card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    margin-bottom:1.5rem;
+  }
+  .card-header {
+    padding:1rem 1.25rem;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .q-num {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--accent);
+    border:1px solid var(--accent);
+    padding:2px 8px;
+    border-radius:2px;
+    opacity:0.7;
+  }
+  .card-body { padding:1.25rem; }
+
+  pre.code {
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:1rem 1.25rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    line-height:1.7;
+    color:#a5d6a7;
+    white-space:pre-wrap;
+    margin-bottom:1.25rem;
+    position:relative;
+  }
+  pre.code::before {
+    content:'verilog';
+    position:absolute;
+    top:8px; right:10px;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:1px;
+  }
+  .question-text {
+    font-size:15px;
+    line-height:1.6;
+    margin-bottom:1.25rem;
+    color:var(--text);
+  }
+
+  /* Options */
+  .options { display:flex; flex-direction:column; gap:8px; }
+  .opt {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:10px 14px;
+    cursor:pointer;
+    font-size:13px;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--text);
+    text-align:left;
+    transition: border-color 0.15s, background 0.15s;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .opt:hover:not(:disabled) { border-color:var(--accent); background:#1e2535; }
+  .opt .opt-key {
+    color:var(--accent);
+    font-size:11px;
+    min-width:18px;
+    opacity:0.7;
+  }
+  .opt.correct { border-color:var(--success)!important; background:rgba(0,230,118,0.08)!important; color:var(--success); }
+  .opt.wrong   { border-color:var(--danger)!important;  background:rgba(255,23,68,0.08)!important;  color:var(--danger); }
+  .opt:disabled { cursor:default; }
+
+  /* Explanation */
+  .exp {
+    display:none;
+    margin-top:1rem;
+    padding:10px 14px;
+    background:var(--code-bg);
+    border-left:3px solid var(--accent2);
+    border-radius:0 6px 6px 0;
+    font-size:13px;
+    color:#b0bec5;
+    line-height:1.6;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .exp.show { display:block; }
+  .exp-icon { color:var(--accent2); margin-right:6px; }
+
+  /* Buttons */
+  .btn-row { display:flex; justify-content:flex-end; margin-top:1.25rem; }
+  .btn {
+    background:transparent;
+    border:1px solid var(--accent);
+    color:var(--accent);
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    padding:8px 20px;
+    border-radius:4px;
+    cursor:pointer;
+    transition: background 0.15s;
+    display:none;
+  }
+  .btn:hover { background:rgba(0,229,255,0.1); }
+  .btn.show { display:inline-block; }
+
+  /* Result screen */
+  .result {
+    display:none;
+    text-align:center;
+    padding:3rem 1rem;
+  }
+  .result.show { display:block; }
+  .result-score {
+    font-size:5rem;
+    font-weight:700;
+    font-family:'JetBrains Mono',monospace;
+    line-height:1;
+    margin-bottom:0.5rem;
+  }
+  .result-score span { color:var(--accent); }
+  .result-label { font-size:14px; color:var(--muted); margin-bottom:2rem; }
+  .result-bar {
+    height:6px;
+    background:var(--border);
+    border-radius:3px;
+    overflow:hidden;
+    margin: 0 auto 2rem;
+    max-width:300px;
+  }
+  .result-bar-fill {
+    height:100%;
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    border-radius:3px;
+    transition: width 1s ease;
+  }
+  .btn-restart {
+    background:var(--accent);
+    color:#000;
+    border:none;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    font-weight:700;
+    padding:10px 28px;
+    border-radius:4px;
+    cursor:pointer;
+    letter-spacing:1px;
+    transition: opacity 0.15s;
+  }
+  .btn-restart:hover { opacity:0.85; }
+
+  @media(max-width:500px){
+    h1{font-size:1.8rem;}
+    .stat-val{font-size:1.4rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">COE 202 · KFUPM</div>
+    <h1>Verilog <span>Quiz</span></h1>
+    <p class="subtitle">// 25 questions · sequential & combinational</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="s-current">1</div><div class="stat-label">Question</div></div>
+    <div class="stat"><div class="stat-val" id="s-score">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat"><div class="stat-val" id="s-pct">0%</div><div class="stat-label">Score</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="p-label">0 / 25</span>
+      <span id="p-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="card-header">
+      <span class="q-num" id="qnum">Q01</span>
+    </div>
+    <div class="card-body">
+      <pre class="code" id="code-block" style="display:none"></pre>
+      <div class="question-text" id="qtext"></div>
+      <div class="options" id="opts"></div>
+      <div class="exp" id="exp"></div>
+      <div class="btn-row"><button class="btn" id="nxt" onclick="next()">next →</button></div>
+    </div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-score" id="r-score"></div>
+    <div class="result-label" id="r-label"></div>
+    <div class="result-bar"><div class="result-bar-fill" id="r-bar" style="width:0%"></div></div>
+    <button class="btn-restart" onclick="restart()">RESTART ↺</button>
+  </div>
+</div>
+
+<script>
+const all = [
+  // ── Batch 1 (from full quiz) ──
+  {code:"always @(posedge CLK)\n  Q <= D;", q:"What does this describe?", opts:["D-Latch","Active Low Latch","Positive Edge D-FF","Negative Edge D-FF"], ans:2, exp:"posedge = rising edge trigger → Positive Edge D-FF."},
+  {code:"always @(negedge CLK)\n  Q <= D;", q:"What does this describe?", opts:["D-Latch","Positive Edge D-FF","Negative Edge D-FF","SR Latch"], ans:2, exp:"negedge = falling edge trigger → Negative Edge D-FF."},
+  {code:"always @(A,B,C)\n  if (EN==1) Q<=D;", q:"What is this?", opts:["Positive Edge D-FF","Active High D-Latch","Active Low D-Latch","None of the above"], ans:1, exp:"Signals in sensitivity list = level-sensitive. EN==1 enables → Active High D-Latch."},
+  {code:"always @(C, x)\n  if (C==0) Q <= x;\n  else Q <= Q;", q:"What does this describe?", opts:["Active High D-Latch","Active Low D-Latch","Positive Edge D-FF","Negative Edge D-FF"], ans:1, exp:"Level-sensitive. C==0 enables → Active Low D-Latch."},
+  {code:"always @(C)\n  if (R==0) Q <= 0;\n  else Q <= x;", q:"What does this describe?", opts:["Neg Edge D-FF Sync Reset","Active Low Latch Sync Reset","Pos Edge D-FF Async Reset","None of the above"], ans:3, exp:"always @(C) is level-sensitive (latch), not FF. None of the above is correct."},
+  {code:"always @(negedge C, posedge R)\n  if (R==1) Q <= 0;\n  else Q <= x;", q:"What does this describe?", opts:["Neg Edge D-FF Sync Reset","Neg Edge D-FF Async Reset","Pos Edge D-FF Async Reset","D-Latch"], ans:1, exp:"R in sensitivity list = asynchronous. negedge C = falling edge trigger."},
+  {q:"What is the difference between <= and = in sequential always blocks?", opts:["No difference","<= blocking, = non-blocking","<= non-blocking, = blocking","Both are blocking"], ans:2, exp:"<= non-blocking: schedules at end of timestep (use in FFs). = blocking: immediate (use in combinational)."},
+  {q:"Which sensitivity list models a combinational circuit?", opts:["always @(posedge CLK)","always @(A or B or C)","always @(negedge CLK)","always @(CLK, RST)"], ans:1, exp:"Listing all input signals = combinational (no clock edge)."},
+  {q:"In Verilog FSM, what keyword is used for state register update?", opts:["assign","always @(posedge CLK)","wire","initial"], ans:1, exp:"State register updated on clock edge using always @(posedge CLK) with non-blocking <=."},
+  {code:"module M(output reg Q, input D, CLK);\nalways @(posedge CLK) Q<=D;", q:"This is a:", opts:["SR Latch","D-Latch","D Flip-Flop","T Flip-Flop"], ans:2, exp:"posedge CLK + Q<=D = standard D Flip-Flop."},
+  // ── Batch 2 (new questions) ──
+  {code:"module M(output reg Q, input D, CLK, RST);\nalways @(posedge CLK)\n  if(RST) Q<=0;\n  else Q<=D;", q:"What type of reset is this?", opts:["Asynchronous Reset","Synchronous Reset","Active Low Reset","No Reset"], ans:1, exp:"RST inside always @(posedge CLK) = synchronous. Resets only on clock edge."},
+  {code:"module M(output reg Q, input D, CLK, RST);\nalways @(posedge CLK, posedge RST)\n  if(RST) Q<=0;\n  else Q<=D;", q:"What type of reset?", opts:["Synchronous Reset","Asynchronous Active High Reset","Asynchronous Active Low Reset","None of the above"], ans:1, exp:"RST in sensitivity list = asynchronous. RST==1 triggers it → Active High."},
+  {code:"always @(posedge CLK, negedge RST)\n  if(!RST) Q<=0;\n  else Q<=D;", q:"What type of reset?", opts:["Synchronous Active Low","Asynchronous Active High","Asynchronous Active Low","Synchronous Active High"], ans:2, exp:"RST in sensitivity list = asynchronous. !RST means RST=0 triggers reset → Active Low."},
+  {q:"Which correctly models a 2-to-1 MUX in Verilog?", opts:["assign Y = S ? A : B;","assign Y = S ? B : A;","always @(S) Y = A & B;","assign Y = A | B;"], ans:0, exp:"Ternary operator: S=1 → Y=A, S=0 → Y=B. Standard 2:1 MUX."},
+  {q:"What does 'reg' mean in Verilog?", opts:["Physical register/FF only","Variable that holds value in procedural block","Input signal","Wire connection"], ans:1, exp:"'reg' holds value inside always/initial blocks. Doesn't always mean physical FF."},
+  {q:"What does 'wire' mean in Verilog?", opts:["Storage element","Continuous connection driven by assign or module output","Register in sequential circuit","Clock signal"], ans:1, exp:"'wire' = combinational net. Driven by assign statements or module outputs."},
+  {code:"always @(A, B, SEL)\n  case(SEL)\n    2'b00: Y=A;\n    2'b01: Y=B;\n    default: Y=0;\n  endcase", q:"This describes a:", opts:["Priority encoder","2-to-1 MUX","4-to-1 MUX","Decoder"], ans:1, exp:"2 inputs A,B selected by SEL → 2-to-1 MUX using case statement."},
+  {q:"In Verilog, what is a 'casex' statement used for?", opts:["Case with don't-care bits (x and z)","Case with only 0 and 1","Clocked case statement","Case for sequential logic only"], ans:0, exp:"casex treats x and z as don't-cares → useful for priority encoders and partial matches."},
+  {code:"module M(output reg [3:0] Q, input CLK);\nalways @(posedge CLK)\n  Q <= Q + 1;", q:"This describes a:", opts:["Shift Register","4-bit Up Counter","4-bit Down Counter","Parallel Load Register"], ans:1, exp:"Q increments by 1 on each posedge CLK → 4-bit synchronous up counter."},
+  {code:"module M(output reg [3:0] Q,\n         input CLK, LOAD,\n         input [3:0] D);\nalways @(posedge CLK)\n  if(LOAD) Q<=D;\n  else Q<=Q>>1;", q:"This describes a:", opts:["Up Counter","Left Shift Register with Load","Right Shift Register with Parallel Load","Down Counter"], ans:2, exp:"Q>>1 = right shift. LOAD enables parallel load → Right Shift Register with Parallel Load."},
+  {code:"assign Y = ~(A & B);", q:"When A=1, B=1, output Y is:", opts:["0","1","X","Z"], ans:0, exp:"A&B=1. ~1=0. This is a NAND gate."},
+  {code:"always @(posedge CLK)\n  Q <= ~Q;", q:"This describes a:", opts:["D Flip-Flop","T Flip-Flop (toggle FF)","SR Latch","JK FF with J=K=0"], ans:1, exp:"Q toggles every clock edge → T Flip-Flop with T permanently = 1."},
+  {q:"In Verilog FSM, which always block handles state transitions?", opts:["always @(state)","always @(posedge CLK)","always @(input)","assign"], ans:1, exp:"State register updates on clock edge using always @(posedge CLK) with non-blocking <=."},
+  {q:"What is the correct way to declare a 4-bit input in Verilog?", opts:["input [3:0] A;","input [4:0] A;","input [0:3] A;","input 4 A;"], ans:0, exp:"[3:0] = 4 bits (bit 3 down to bit 0). MSB first."},
+  {code:"always @(A or B)\n  Y = A ^ B;", q:"This describes a:", opts:["XNOR gate","XOR gate (combinational)","D-Latch","Clocked XOR"], ans:1, exp:"^ is XOR. always with signal list = combinational. XOR gate."},
+];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+let pool=[], cur=0, score=0, answered=false;
+
+function start(){
+  pool=shuffle([...all]);
+  cur=0; score=0; answered=false;
+  document.getElementById('card').style.display='';
+  document.getElementById('result').classList.remove('show');
+  render();
+}
+
+function render(){
+  const q=pool[cur];
+  document.getElementById('qnum').textContent=`Q${String(cur+1).padStart(2,'0')}`;
+  document.getElementById('s-current').textContent=cur+1;
+  document.getElementById('s-score').textContent=score;
+  const pct=cur===0?0:Math.round(score/cur*100);
+  document.getElementById('s-pct').textContent=pct+'%';
+  const prog=Math.round((cur/pool.length)*100);
+  document.getElementById('progress').style.width=prog+'%';
+  document.getElementById('p-label').textContent=`${cur} / ${pool.length}`;
+  document.getElementById('p-pct').textContent=prog+'%';
+
+  const cb=document.getElementById('code-block');
+  if(q.code){cb.textContent=q.code;cb.style.display='';}
+  else{cb.style.display='none';}
+  document.getElementById('qtext').textContent=q.q;
+
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-key">${String.fromCharCode(65+i)}</span>${o}`;
+    btn.onclick=()=>select(i);
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('exp').className='exp';
+  document.getElementById('exp').textContent='';
+  document.getElementById('nxt').className='btn';
+  answered=false;
+}
+
+function select(i){
+  if(answered)return;
+  answered=true;
+  const q=pool[cur];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.ans)b.classList.add('correct');
+    else if(idx===i&&i!==q.ans)b.classList.add('wrong');
+  });
+  if(i===q.ans)score++;
+  const exp=document.getElementById('exp');
+  exp.innerHTML=`<span class="exp-icon">${i===q.ans?'✓':'✗'}</span>${q.exp}`;
+  exp.className='exp show';
+  document.getElementById('nxt').className='btn show';
+
+  document.getElementById('s-score').textContent=score;
+  const pct=Math.round(score/(cur+1)*100);
+  document.getElementById('s-pct').textContent=pct+'%';
+}
+
+function next(){
+  cur++;
+  if(cur>=pool.length){showResult();return;}
+  render();
+}
+
+function showResult(){
+  document.getElementById('card').style.display='none';
+  const r=document.getElementById('result');
+  r.classList.add('show');
+  const pct=Math.round(score/pool.length*100);
+  document.getElementById('r-score').innerHTML=`${score}<span>/${pool.length}</span>`;
+  document.getElementById('r-label').textContent=pct>=80?'Excellent! Ready for the exam.':pct>=60?'Good. Review the wrong ones.':'Keep practicing.';
+  setTimeout(()=>document.getElementById('r-bar').style.width=pct+'%',100);
+
+  document.getElementById('p-label').textContent=`${pool.length} / ${pool.length}`;
+  document.getElementById('p-pct').textContent='100%';
+  document.getElementById('progress').style.width='100%';
+  document.getElementById('s-current').textContent=pool.length;
+  document.getElementById('s-score').textContent=score;
+  document.getElementById('s-pct').textContent=pct+'%';
+}
+
+function restart(){start();}
+start();
+</script>
+</body>
+</html>
